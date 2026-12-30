@@ -20,6 +20,6 @@ const need=['Main-Regular','Main-Bold','Math-Italic','Size1-Regular','Size2-Regu
 let css=fs.readFileSync(path.join(kd,'katex.min.css'),'utf8');
 css=css.replace(/@font-face\{[^}]*\}/g,f=>{const n=need.find(n=>f.includes(`KaTeX_${n}.woff2`));if(!n)return'';
  const b=fs.readFileSync(path.join(kd,`fonts/KaTeX_${n}.woff2`)).toString('base64');return f.replace(/src:[^}]*/,`src:url(data:font/woff2;base64,${b}) format("woff2")`)});
-const html=fs.readFileSync(path.join(__dirname,'template.html'),'utf8').replace('/*KATEX*/',()=>css).replace('/*COVER*/',()=>'data:image/webp;base64,'+fs.readFileSync(path.join(__dirname,'cover67.webp')).toString('base64')).replace('/*DATA*/',()=>JSON.stringify(D).replace(/<\//g,'<\\/'));
+const html=fs.readFileSync(path.join(__dirname,'template.html'),'utf8').replace('/*KATEX*/',()=>css).replace('/*BUY*/',()=>'data:image/png;base64,'+fs.readFileSync(path.join(__dirname,'buy67.png')).toString('base64')).replace('/*COVER*/',()=>'data:image/webp;base64,'+fs.readFileSync(path.join(__dirname,'cover67.webp')).toString('base64')).replace('/*DATA*/',()=>JSON.stringify(D).replace(/<\//g,'<\\/'));
 fs.writeFileSync(path.join(__dirname,'../index.html'),html);
 console.log('概念',concept.reduce((n,c)=>n+c[1].length,0),'讲解',mods.reduce((n,m)=>n+m.p.length,0),'大题',qs.length,'选择',ch.length,'填空',fl.length,'KB',Math.round(html.length/1024));

@@ -93,7 +93,9 @@ body:not(.film) .card .steps .s,body:not(.film) .card .steps .s .sa{display:bloc
 #promo{max-width:820px;margin:0 auto;padding:12px 16px 0;background:var(--card);display:flex;justify-content:flex-end;align-items:center;gap:12px}
 #promo{cursor:pointer}#promo p{margin:0;font-size:14px;line-height:1.5;color:var(--sub);text-align:right;white-space:nowrap}#promo small{display:block;font-size:12px;opacity:.8}#promo[aria-expanded=false] img{display:none!important}#promo[aria-expanded=false] small{display:inline;margin-left:8px}#promo img{display:block;flex:none;object-fit:cover;object-position:50% 100%;border-radius:8px}#promo b{display:block;color:var(--ans);font-size:15px}#promo span{display:block}#promo[aria-expanded=false] span{display:none}#promo[aria-expanded=false] b{display:inline}
 @media(min-width:760px){#promo{padding:16px 48px 0;margin-top:16px}#promo+main{margin-top:0}}
-@media(min-width:1200px){#promo{position:fixed;top:118px;right:max(12px,calc((100vw - 820px)/2 - 186px));width:166px;padding:10px 8px;margin:0;flex-direction:column;gap:8px}#promo p{text-align:center;font-size:13px}#promo[aria-expanded=false] small{display:block;margin:0}#promo img{width:150px;height:200px}#promo b{font-size:13.5px}#promo+main{margin-top:16px}}
+@media(min-width:1200px){#promo{position:fixed;top:118px;right:max(12px,calc((100vw - 820px)/2 - 186px));width:166px;padding:10px 8px;margin:0;flex-direction:column;gap:8px}#promo p{text-align:center;font-size:13px}#promo[aria-expanded=false] small{display:block;margin:0}#promo img{width:150px;height:200px}#promo #buy{width:150px;height:150px}#promo+main{margin-top:16px}}
+@media(min-width:1200px) and (max-height:680px){#promo img{height:130px}#promo #buy{width:130px;height:130px}}
+#promo #buy{background:#fff;object-fit:fill}
 @media print{#promo,header,.foot,.mark,.nx,.bar,.see{display:none!important}body,main{background:#fff}}
 </style>
 <script>try{if(localStorage.getItem("am-theme")=="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
@@ -101,7 +103,7 @@ body:not(.film) .card .steps .s,body:not(.film) .card .steps .s .sa{display:bloc
 <body>
 <header><div class="in"><nav class="row" id="tabs" aria-label="复习内容"></nav>
 <div class="row"><button class="tool" id="film">遮住答案</button><button class="tool" id="only">只看没记住</button><button class="tool" id="theme">亮/暗</button><span id="left"></span></div></div></header>
-<aside id="promo" role="button" tabindex="0" aria-expanded="true"><p><b>67 跨年微信红包封面</b><span>公众号搜“仙鹤的茶馆”</span><small>点一下收起</small></p><img src="/*COVER*/" width="120" height="132" alt="会动的跨年红包封面：女孩一手托着 6，一手托着 7"></aside>
+<aside id="promo" role="button" tabindex="0" aria-expanded="true"><p><b>67 红包封面</b><span>66 微信豆兑换</span><span>微信扫码购买</span><small>点一下收起</small></p><img src="/*COVER*/" width="100" height="124" alt="会动的跨年红包封面：女孩一手托着 6，一手托着 7"><img id="buy" src="/*BUY*/" width="124" height="124" alt="微信扫码兑换 67 红包封面"></aside>
 <main id="main"></main>
 <script>
 {
@@ -175,7 +177,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  else if(b.classList.contains("peek")){c.classList.add("open");c.querySelectorAll('[data-ok="1"]').forEach(x=>x.classList.add("right"))}
  else if(b.classList.contains("opt")&&(film||cur=="p")&&!c.classList.contains("open")){const ok=b.dataset.ok=="1";if(!ok)b.classList.add("wrong");c.querySelector('[data-ok="1"]').classList.add("right");c.classList.add("open");mark(c.dataset.id,ok)}
  fit()});
-const promo=$("#promo"),flip=()=>{const on=promo.getAttribute("aria-expanded")!="true";promo.setAttribute("aria-expanded",on);promo.querySelector("small").textContent=on?"点一下收起":"点一下展开"};promo.onclick=flip;promo.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();flip()}};
+const promo=$("#promo"),flip=()=>{const on=promo.getAttribute("aria-expanded")!="true";promo.setAttribute("aria-expanded",on);promo.querySelector("small").textContent=on?"点一下收起":"点一下展开"};promo.onclick=e=>{if(e.target.id!="buy")flip()};promo.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();flip()}};
 render();addEventListener("resize",fit);if(document.fonts)document.fonts.addEventListener("loadingdone",fit);
 }
 </script>
