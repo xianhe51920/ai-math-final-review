@@ -107,9 +107,9 @@ let done;try{done=JSON.parse(get("am-done","{}"))||{}}catch(e){done={}}
 const pts=D.mods.flatMap((m,i)=>m.p.map((p,j)=>({m:i,j,n:m.p.length,mt:m.t,t:p.t,b:p.b})));
 let at=Math.min(pts.length-1,Math.max(0,+get("am-at","0")||0));
 let film=get("am-film","1")=="1",only=false,cur="n",undo=null;
-const tabs=[["n","速记"],["w","易错"],["p","试卷"],["k","大题"],["c","选择"],["f","填空"],["t","讲解"]];
-const head={p:["人工智能数学基础","试卷(A) 22 道原题；点选项、点横线看答案"],k:["大题 7 道","一次看一步，先自己写再点开"],c:["选择题 10 道","遮住答案后，点选项看对错"],f:["填空题 5 道","先在心里说出答案，再点开"],n:["速记","进考场前看这一页"],w:["易错","这几处最容易丢分"],t:["讲解","一次只看一条"]};
-const from={p:"大题答案是老师写的；小题老师没给答案，是核算和对照课件得来的，其中填空 1 还没问到老师",k:"答案和步骤按老师写的整理",c:"老师没给小题答案，这里是核算和对照课件得来的；单选 9 用的是老师更正后的数据",f:"老师没给小题答案，这里是核算和对照课件得来的；填空 1 待确认",n:"",w:"",t:"例子都来自老师讲过的原题"};
+const tabs=[["n","速记"],["g","概念"],["w","易错"],["p","试卷"],["k","大题"],["c","选择"],["f","填空"],["t","讲解"]];
+const head={p:["人工智能数学基础","试卷(A) 22 道原题；点选项、点横线看答案"],k:["大题 7 道","一次看一步，先自己写再点开"],c:["选择题 10 道","遮住答案后，点选项看对错"],f:["填空题 5 道","先在心里说出答案，再点开"],g:["概念","先自己说一遍，再点开；前 12 条先背"],n:["速记","进考场前看这一页"],w:["易错","这几处最容易丢分"],t:["讲解","一次只看一条"]};
+const from={g:"说法按老师的课件整理，灰字是帮助理解的，不用背；“先背这些”是照着复习题挑的，不是老师划的范围",p:"大题答案是老师写的；小题老师没给答案，是核算和对照课件得来的，其中填空 1 还没问到老师",k:"答案和步骤按老师写的整理",c:"老师没给小题答案，这里是核算和对照课件得来的；单选 9 用的是老师更正后的数据",f:"老师没给小题答案，这里是核算和对照课件得来的；填空 1 待确认",n:"",w:"",t:"例子都来自老师讲过的原题"};
 const mk=id=>`<button class="mark">${done[id]?"✓ 记住了":"□ 记住了"}</button>`;
 const opt=(a,r,show)=>`<div class="opts">${a.map((x,i)=>`<button class="opt${show&&i==r?" right":""}" data-ok="${i==r?1:0}">${"ABCD"[i]}. ${x}</button>`).join("")}</div>`;
 const steps=q=>`<div class="steps">${q.s.map((s,i)=>`<div class="s${i?"":" on"}"><div class="sq">${s[0]}</div><div class="sa">${s[1]}</div></div>`).join("")}<div class="s"><div class="sa"><div class="care">${q.x}</div></div></div><button class="nx">写好了，看这一步</button></div>`;
@@ -118,7 +118,8 @@ const card=(id,q,body,o,cls)=>only&&done[id]?"":`<section class="card${cls||""}$
 const xc=(id,q,a,o,raw)=>`<section class="xc${done[id]?" done":""}" data-id="${id}"><div class="t"><div class="xt">${q}</div>${mk(id)}</div>${o||""}${raw?a:`<div class="xa">${a}</div>`}</section>`;
 const blank=(q,a)=>q.replace("____",`<button class="bl" aria-label="点开看答案">${a}</button>`);
 const Kq=q=>`<p><span class="qn">${q.n}　${q.t}</span></p>${q.q}`;
-const L={n:[],w:[],t:[],
+let gi=0;const G=D.gn.map(([t,a])=>[t,a.map(x=>{const id="g"+gi++;return[id,()=>card(id,`<p>${x[0]}</p>`,`<p>${x[1]}</p><p class="how">${x[2]}</p>`)]})]);
+const L={n:[],w:[],t:[],g:G.flatMap(x=>x[1]),
  k:D.qs.map((q,i)=>["k"+i,()=>card("k"+i,Kq(q),steps(q),"", " calc")]),
  c:D.ch.map((x,i)=>["c"+i,()=>card("c"+i,num(i+1,x[0]),`<div class="tip">${x[3]}</div>`,opt(x[1],x[2],!film))]),
  f:D.fl.map((x,i)=>["f"+i,()=>card("f"+i,`<p>${i+1}. ${x[0].replace("____","（　）")}</p>`,`<p><b>${x[1]}</b></p><div class="tip">${x[2]}</div>`)])};
@@ -147,7 +148,7 @@ function render(top){document.body.classList.toggle("film",film);
  $("#film").setAttribute("aria-pressed",film);$("#only").setAttribute("aria-pressed",only);
  const plain="tnw".includes(cur);$(".in").classList.toggle("x",cur=="p"||plain);$("#only").classList.toggle("h",plain);
  let h=L[cur].map(x=>x[1]()).join("");
- if(cur=="p")h=exam();else if(cur=="t")h=point();else if(cur=="n")h=D.note;else if(cur=="w")h=wrongs();else if(!h)h=`<p class="empty">这一页都记住啦</p>`;
+ if(cur=="p")h=exam();else if(cur=="t")h=point();else if(cur=="n")h=D.note;else if(cur=="g"&&h)h=G.map(([t,a])=>{const s=a.map(x=>x[1]()).join("");return s?`<h2>${t}（${a.length} 条）</h2>${s}`:""}).join("");else if(cur=="w")h=wrongs();else if(!h)h=`<p class="empty">这一页都记住啦</p>`;
  $("#main").innerHTML=`<h1>${head[cur][0]}</h1><p class="lead">${head[cur][1]}</p>${h}${from[cur]?`<p class="lead" style="border:0;margin-top:24px">${from[cur]}</p>`:""}`;
  count();fit();if(top)scrollTo(0,0)}
 function mark(id,v){undo=null;const rb=$("#redo");if(rb)rb.textContent="重做整卷";if(v)done[id]=1;else delete done[id];put("am-done",JSON.stringify(done));
